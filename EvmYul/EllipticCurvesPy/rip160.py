@@ -1,7 +1,5 @@
 import sys
-import hashlib
-import ctypes
-ctypes.CDLL("libssl.so").OSSL_PROVIDER_load(None, b"legacy")
+from Crypto.Hash import RIPEMD160
 
 from base_types import Bytes
 
@@ -24,7 +22,7 @@ def left_pad_zero_bytes(value: Bytes, size: int) -> Bytes:
     return value.rjust(size, b"\x00")
 
 data = bytes.fromhex(sys.argv[1])
-hash_bytes = hashlib.new("ripemd160", data).digest()
+hash_bytes = RIPEMD160.new(data).digest()
 padded_hash = left_pad_zero_bytes(hash_bytes, 32)
 output = padded_hash
 print(bytes.hex(output), end = '')
