@@ -783,16 +783,16 @@ def Θ (fuel : Nat)
     match c with
       | ToExecute.Precompiled p =>
         match p.val with
-          | 1  => .ok <| (∅, Ξ_ECREC σ₁ g A I)
-          | 2  => .ok <| (∅, Ξ_SHA256 σ₁ g A I)
-          | 3  => .ok <| (∅, Ξ_RIP160 σ₁ g A I)
-          | 4  => .ok <| (∅, Ξ_ID σ₁ g A I)
-          | 5  => .ok <| (∅, Ξ_EXPMOD σ₁ g A I)
-          | 6  => .ok <| (∅, Ξ_BN_ADD σ₁ g A I)
-          | 7  => .ok <| (∅, Ξ_BN_MUL σ₁ g A I)
-          | 8  => .ok <| (∅, Ξ_SNARKV σ₁ g A I)
-          | 9  => .ok <| (∅, Ξ_BLAKE2_F σ₁ g A I)
-          | 10 => .ok <| (∅, Ξ_PointEval σ₁ g A I)
+          | 1  => .ok <| (createdAccounts, Ξ_ECREC σ₁ g A I)
+          | 2  => .ok <| (createdAccounts, Ξ_SHA256 σ₁ g A I)
+          | 3  => .ok <| (createdAccounts, Ξ_RIP160 σ₁ g A I)
+          | 4  => .ok <| (createdAccounts, Ξ_ID σ₁ g A I)
+          | 5  => .ok <| (createdAccounts, Ξ_EXPMOD σ₁ g A I)
+          | 6  => .ok <| (createdAccounts, Ξ_BN_ADD σ₁ g A I)
+          | 7  => .ok <| (createdAccounts, Ξ_BN_MUL σ₁ g A I)
+          | 8  => .ok <| (createdAccounts, Ξ_SNARKV σ₁ g A I)
+          | 9  => .ok <| (createdAccounts, Ξ_BLAKE2_F σ₁ g A I)
+          | 10 => .ok <| (createdAccounts, Ξ_PointEval σ₁ g A I)
           | _ => default
       | ToExecute.Code _ =>
         match Ξ fuel createdAccounts genesisBlockHeader blocks σ₁ σ₀ g A I with
