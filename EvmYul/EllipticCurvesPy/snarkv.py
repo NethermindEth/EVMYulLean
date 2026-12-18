@@ -11,7 +11,7 @@ from alt_bn128 import (
     pairing,
 )
 
-data = bytes.fromhex(sys.argv[1])
+data = bytes.fromhex(sys.stdin.read())
 
 # OPERATION
 if len(data) % 192 != 0:

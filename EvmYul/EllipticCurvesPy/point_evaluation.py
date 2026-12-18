@@ -25,7 +25,7 @@ BLS_MODULUS = 524358751751261904794477405081859658376905525005276378226036586999
 VERSIONED_HASH_VERSION_KZG = b"\x01"
 
 
-data = bytes.fromhex(sys.argv[1])
+data = bytes.fromhex(sys.stdin.read())
 
 if len(data) != 192:
     print('error', end = '')
