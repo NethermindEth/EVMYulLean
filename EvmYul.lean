@@ -11,6 +11,7 @@ import EvmYul.UInt256
 import EvmYul.Wheels
 import EvmYul.EllipticCurves
 import EvmYul.PerformIO
+import EvmYul.Python
 
 import EvmYul.SHA256
 import EvmYul.RIP160

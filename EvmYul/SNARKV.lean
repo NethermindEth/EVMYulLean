@@ -1,14 +1,9 @@
 import EvmYul.Wheels
-import EvmYul.PerformIO
+import EvmYul.Python
 import Conform.Wheels
 
 def blobSNARKV (data : String) : String :=
-  totallySafePerformIO ∘ IO.Process.run <|
-    pythonCommandOfInput data
-  where pythonCommandOfInput (data : String) : IO.Process.SpawnArgs := {
-    cmd := "python3",
-    args := #["EvmYul/EllipticCurvesPy/snarkv.py", data]
-  }
+  runPython "EvmYul/EllipticCurvesPy/snarkv.py" data
 
 def SNARKV (data : ByteArray) : Except String ByteArray :=
   match blobSNARKV (toHex data) with
