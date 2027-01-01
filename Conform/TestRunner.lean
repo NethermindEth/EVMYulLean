@@ -291,19 +291,12 @@ def validateTransaction
     throw <| .TransactionException .NONCE_MISMATCH_TOO_LOW
   if T.base.nonce > senderNonce then
     throw <| .TransactionException .NONCE_MISMATCH_TOO_HIGH
-  let v₀ ← do
+  let maxBlobFee :=
     match T with
-      | .legacy t | .access t =>
-        if t.gasLimit.toNat * t.gasPrice.toNat > 2^256 then
-          throw <| .TransactionException .GASLIMIT_PRICE_PRODUCT_OVERFLOW
-        pure <| t.gasLimit * t.gasPrice + t.value
-      | .dynamic t => pure <|  t.gasLimit * t.maxFeePerGas + t.value
-      | .blob t =>
-        pure <|
-          t.gasLimit * t.maxFeePerGas
-          + t.value
-          + (UInt256.ofNat (getTotalBlobGas T)) * t.maxFeePerBlobGas
-  if v₀ > senderBalance then
+      | .blob t => getTotalBlobGas T * t.maxFeePerBlobGas.toNat
+      | _ => 0
+  let v₀ := T.base.gasLimit.toNat * maxFeePerGas.toNat + T.base.value.toNat + maxBlobFee
+  if v₀ > senderBalance.toNat then
     throw <| .TransactionException .INSUFFICIENT_ACCOUNT_FUNDS
 
   pure S_T
