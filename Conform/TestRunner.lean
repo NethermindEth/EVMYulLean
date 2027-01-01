@@ -73,7 +73,7 @@ Now that this is not a `Finmap`, this is probably defined somewhere in the API, 
 def storageComplement (m₁ m₂ : PersistentAccountMap .EVM) : PersistentAccountMap .EVM := Id.run do
   let mut result : PersistentAccountMap .EVM := m₁
   for ⟨k₂, v₂⟩ in m₂.toList do
-    match m₁.find? k₂ with
+    match m₁.get? k₂ with
     | .none => continue
     | .some v₁ => if v₁ == v₂ then result := result.erase k₂ else continue
   return result
@@ -118,7 +118,7 @@ def executeTransaction
   (header : BlockHeader)
   : Except EVM.Exception EVM.State
 := do
-  let _fuel : ℕ := s.accountMap.find? sender |>.elim ⟨0⟩ (·.balance) |>.toNat
+  let _fuel : ℕ := s.accountMap.get? sender |>.elim ⟨0⟩ (·.balance) |>.toNat
 
   let (ypState, substate, statusCode, totalGasUsed) ←
     EVM.Υ _fuel
@@ -280,7 +280,7 @@ def validateTransaction
 
   -- "Also, with a slight abuse of notation ... "
   let (senderCode, senderNonce, senderBalance) :=
-    match σ.find? S_T with
+    match σ.get? S_T with
       | some sender => (sender.code, sender.nonce, sender.balance)
       | none =>
         dbg_trace s!"could not find sender {EvmYul.toHex S_T.toByteArray}"
@@ -291,19 +291,12 @@ def validateTransaction
     throw <| .TransactionException .NONCE_MISMATCH_TOO_LOW
   if T.base.nonce > senderNonce then
     throw <| .TransactionException .NONCE_MISMATCH_TOO_HIGH
-  let v₀ ← do
+  let maxBlobFee :=
     match T with
-      | .legacy t | .access t =>
-        if t.gasLimit.toNat * t.gasPrice.toNat > 2^256 then
-          throw <| .TransactionException .GASLIMIT_PRICE_PRODUCT_OVERFLOW
-        pure <| t.gasLimit * t.gasPrice + t.value
-      | .dynamic t => pure <|  t.gasLimit * t.maxFeePerGas + t.value
-      | .blob t =>
-        pure <|
-          t.gasLimit * t.maxFeePerGas
-          + t.value
-          + (UInt256.ofNat (getTotalBlobGas T)) * t.maxFeePerBlobGas
-  if v₀ > senderBalance then
+      | .blob t => getTotalBlobGas T * t.maxFeePerBlobGas.toNat
+      | _ => 0
+  let v₀ := T.base.gasLimit.toNat * maxFeePerGas.toNat + T.base.value.toNat + maxBlobFee
+  if v₀ > senderBalance.toNat then
     throw <| .TransactionException .INSUFFICIENT_ACCOUNT_FUNDS
 
   pure S_T
@@ -516,7 +509,7 @@ def processBlocks
         0x000F3df6D732807Ef1319fB7B8bB8522d0Beac02
       let SYSTEM_ADDRESS : AccountAddress :=
         0xfffffffffffffffffffffffffffffffffffffffe
-      match s₀.accountMap.find? BEACON_ROOTS_ADDRESS with
+      match s₀.accountMap.get? BEACON_ROOTS_ADDRESS with
         | none => pure s₀
         | some roots =>
           let beaconRootsAddressCode := roots.code
