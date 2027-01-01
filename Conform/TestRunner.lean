@@ -221,10 +221,14 @@ def validateTransaction
   let g₀ : ℕ := EVM.intrinsicGas T
   if T.base.gasLimit.toNat < g₀ then
     throw <| .TransactionException .INTRINSIC_GAS_TOO_LOW
+
   match T with
-    | .dynamic t =>
+    | .dynamic t | .blob t =>
       if t.maxPriorityFeePerGas > t.maxFeePerGas then
         throw <| .TransactionException .PRIORITY_GREATER_THAN_MAX_FEE_PER_GAS
+    | _ => pure ()
+
+  match T with
     | .blob bt => do
       if T.base.recipient = none then
         throw <| .TransactionException .TYPE_3_TX_CONTRACT_CREATION
