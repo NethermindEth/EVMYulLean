@@ -81,6 +81,7 @@ instance : Repr BlockException where
 
 inductive TransactionException where
   | IllFormedRLP
+  | INVALID_CHAINID
   | INVALID_SIGNATURE_VRS
   | NONCE_MISMATCH_TOO_LOW
   | NONCE_MISMATCH_TOO_HIGH
@@ -108,6 +109,7 @@ instance : Repr TransactionException where
   reprPrec s _ :=
     match s with
       | .IllFormedRLP         => "IllFormedRLP"
+      | .INVALID_CHAINID      => "INVALID_CHAINID"
       | .INVALID_SIGNATURE_VRS     => "INVALID_SIGNATURE_VRS"
       | .NONCE_MISMATCH_TOO_LOW   => "NONCE_MISMATCH_TOO_LOW"
       | .NONCE_MISMATCH_TOO_HIGH   => "NONCE_MISMATCH_TOO_HIGH"

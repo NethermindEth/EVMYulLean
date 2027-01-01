@@ -246,6 +246,12 @@ def validateTransaction
         throw <| .TransactionException .INITCODE_SIZE_EXCEEDED
     | some _ => pure ()
 
+  match T with
+    | .legacy _ => pure ()
+    | .access t | .dynamic t | .blob t =>
+      if t.chainId.toNat ≠ chainId then
+        throw <| .TransactionException .INVALID_CHAINID
+
   let some T_RLP := RLP (← (L_X T)) | throw <| .TransactionException .IllFormedRLP
 
   let r : ℕ := fromByteArrayBigEndian T.base.r
